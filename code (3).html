@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unca ｜ 主廚私房・角色創作者</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px 18px 52px;
+      font-family: 'Noto Serif TC', 'Cormorant Garamond', serif;
+      line-height: 1.75;
+      letter-spacing: 1px;
+      color: #3A2A1E;
+      background:
+        radial-gradient(circle at 22% 18%, #4e3925 0%, #24180e 65%, #180f08 100%);
+      overflow-x: hidden;
+    }
+
+    /* 雙欄主容器：左側創作者名片、右側手遊角色推薦牆 */
+    .portfolio-shell {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(340px, 470px) minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* =========================================
+       左側：主廚私房木板畫布
+       ========================================= */
+    .desk-board {
+      position: relative;
+      width: 100%;
+      padding: 32px 16px 38px;
+      background:
+        radial-gradient(circle at 20% 15%, #8A6A4A 0 1px, transparent 2px) 0 0 / 9px 9px,
+        linear-gradient(135deg, #6E5338, #5A4330);
+      border-radius: 8px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    /* 紅色圖釘 */
+    .push-pin {
+      position: absolute;
+      z-index: 6;
+      top: 13px;
+      left: 50%;
+      width: 22px;
+      height: 22px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #E87A62, #B8432F 55%, #6E2216);
+      box-shadow: 2px 4px 5px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .push-pin:hover {
+      transform: translateX(-50%) scale(1.15);
+    }
+
+    /* 第一層：主食譜紙卡 */
+    .recipe-card {
+      position: relative;
+      z-index: 2;
+      transform: rotate(-1deg);
+      background:
+        repeating-linear-gradient(transparent 0 27px, rgba(79, 124, 116, 0.2) 27px 28px),
+        linear-gradient(#EFE4CC, #E8D9B8);
+      padding: 30px 20px 24px;
+      box-shadow:
+        0 1px 0 #D6C49E,
+        0 3px 0 #E3D3B0,
+        0 4px 0 #C9B48A,
+        6px 12px 18px rgba(0, 0, 0, 0.38);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+    .recipe-card:hover {
+      transform: rotate(-0.25deg) translateY(-2px);
+    }
+
+    /* 咖啡漬 */
+    .coffee-stain {
+      position: absolute;
+      pointer-events: none;
+      top: 44%;
+      right: 6%;
+      width: 86px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid rgba(138, 92, 46, 0.14);
+      background: radial-gradient(ellipse, rgba(217, 164, 65, 0.18), rgba(217, 164, 65, 0.06) 60%, transparent 72%);
+    }
+
+    /* 筆記本左側紅線 */
+    .margin-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 14px;
+      border-left: 2px solid rgba(184, 67, 47, 0.53);
+      border-right: 1px solid rgba(184, 67, 47, 0.33);
+      width: 3px;
+    }
+
+    .recipe-inner {
+      padding-left: 12px;
+    }
+
+    .recipe-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 3px double #B8432F;
+      padding-bottom: 4px;
+    }
+    .recipe-no {
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: #B8432F;
+      font-weight: 700;
+    }
+    .recipe-serves {
+      font-size: 11px;
+      color: #4F7C74;
+      font-style: italic;
+    }
+
+    /* 標題 + 個人頭像拍立得 + 印章列 */
+    .title-row {
+      position: relative;
+      margin: 14px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .brand-name {
+      font-size: 50px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 5px;
+      color: #3A2A1E;
+      text-shadow: 3px 3px 0 #D9A441;
+      user-select: none;
+    }
+
+    /* 個人頭像：拍立得主廚名片框 */
+    .avatar-polaroid {
+      position: relative;
+      flex-shrink: 0;
+      width: 92px;
+      background: #FFFDF8;
+      padding: 5px 5px 16px;
+      border: 1px solid rgba(58, 42, 30, 0.18);
+      box-shadow: 2px 5px 12px rgba(0, 0, 0, 0.28);
+      transform: rotate(3.2deg);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .avatar-polaroid:hover {
+      transform: rotate(0deg) scale(1.06);
+    }
+    .avatar-polaroid::before {
+      content: '';
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-4deg);
+      width: 34px;
+      height: 12px;
+      background: rgba(79, 124, 116, 0.45);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+    .avatar-polaroid img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border: 1px solid rgba(58, 42, 30, 0.12);
+      background: #EFE4CC;
+    }
+    .avatar-caption {
+      position: absolute;
+      bottom: 2px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: #5A4330;
+    }
+
+    /* 月卡友善互動印章 */
+    .stamp-badge {
+      align-self: flex-start;
+      display: inline-block;
+      transform: rotate(-4deg);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: center;
+      color: #B8432F;
+      border: 2px solid #B8432F;
+      border-radius: 4px;
+      padding: 2px 8px;
+      letter-spacing: 2px;
+      opacity: 0.9;
+      cursor: pointer;
+      user-select: none;
+      animation: stampBreath 2.4s ease-in-out infinite;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    .stamp-badge:hover {
+      background-color: rgba(184, 67, 47, 0.08);
+      transform: rotate(0deg) scale(1.05);
+    }
+
+    .subtitle {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #B8432F;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+    }
+
+    .tag-label {
+      display: inline-block;
+      background: #3A2A1E;
+      color: #EFE4CC;
+      padding: 1px 9px;
+      font-size: 11px;
+      letter-spacing: 3px;
+      margin-bottom: 6px;
+    }
+
+    .intro-text {
+      font-size: 13.5px;
+      margin: 0 0 9px;
+    }
+    .highlight-marker {
+      background: linear-gradient(transparent 55%, rgba(217, 164, 65, 0.55) 55%, rgba(217, 164, 65, 0.55) 90%, transparent 90%);
+      padding: 0 2px;
+    }
+    .dashed-underline {
+      border-bottom: 2px dashed #B8432F;
+      font-weight: 700;
+    }
+
+    /* 中間區塊：便條紙 + 右側立式冒煙咖啡杯 */
+    .middle-desk-row {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      margin-top: -14px;
+      margin-left: 6px;
+    }
+
+    .memo-card {
+      position: relative;
+      flex: 1;
+      transform: rotate(1.1deg);
+      background: #FBF6EC;
+      padding: 18px 16px 16px;
+      border-left: 5px solid #4F7C74;
+      box-shadow: 4px 8px 14px rgba(0, 0, 0, 0.32);
+      transition: transform 0.3s ease;
+    }
+    .memo-card:hover {
+      transform: rotate(0.3deg) translateY(-2px);
+    }
+
+    .washi-tape {
+      position: absolute;
+      top: -10px;
+      left: 36%;
+      width: 68px;
+      height: 18px;
+      background: rgba(232, 217, 184, 0.72);
+      transform: rotate(-3deg);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+    }
+
+    .memo-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #4F7C74;
+      letter-spacing: 2.5px;
+      margin-bottom: 6px;
+    }
+    .memo-body {
+      font-size: 12.8px;
+      margin: 0 0 10px;
+      line-height: 1.62;
+    }
+
+    /* 推薦碼點擊複製框 */
+    .referral-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      border: 1.5px dashed #B8432F;
+      background: rgba(239, 228, 204, 0.45);
+      padding: 7px 10px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .referral-box:hover {
+      background: rgba(217, 164, 65, 0.22);
+    }
+    .referral-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #B8432F;
+      letter-spacing: 1px;
+    }
+    .referral-code-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .referral-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #3A2A1E;
+      background: #FFF;
+      padding: 2px 7px;
+      border: 1px solid rgba(58, 42, 30, 0.25);
+    }
+    .copy-hint {
+      font-size: 10.5px;
+      color: #4F7C74;
+      font-weight: 700;
+    }
+
+    /* =========================================
+       立式冒白煙咖啡杯（點擊連結至 Caveduck 主頁）
+       ========================================= */
+    .coffee-link {
+      position: relative;
+      flex-shrink: 0;
+      width: 106px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: #EFE4CC;
+      padding-top: 36px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .steam-group {
+      position: absolute;
+      top: 0;
+      left: 46%;
+      transform: translateX(-50%);
+      width: 56px;
+      height: 44px;
+      pointer-events: none;
+    }
+    .steam {
+      position: absolute;
+      bottom: 2px;
+      width: 9px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0) 72%);
+      filter: blur(2.3px);
+      opacity: 0;
+      animation: steamRise 3.2s ease-in-out infinite;
+    }
+    .steam.s1 { left: 13px; animation-delay: 0s; }
+    .steam.s2 { left: 24px; width: 11px; height: 30px; animation-delay: 1.05s; }
+    .steam.s3 { left: 35px; animation-delay: 2.1s; }
+    .coffee-link:hover .steam {
+      filter: blur(1.8px);
+      animation-duration: 2.1s;
+    }
+
+    .upright-cup-scene {
+      position: relative;
+      width: 92px;
+      height: 74px;
+    }
+    .saucer-base {
+      position: absolute;
+      bottom: 0;
+      left: 6px;
+      width: 72px;
+      height: 13px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #D9C8AA 0%, #9E8A6A 100%);
+      box-shadow: 0 5px 11px rgba(0, 0, 0, 0.48);
+    }
+    .saucer-rim {
+      position: absolute;
+      bottom: 4px;
+      left: 2px;
+      width: 80px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 50% 42%, #FFFDF9 52%, #DFCFAE 100%);
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.22);
+    }
+    .mug-unit {
+      position: absolute;
+      inset: 0;
+      transform-origin: 42px 60px;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .coffee-link:hover .mug-unit {
+      transform: translateY(-5px) rotate(-3.5deg);
+    }
+    .mug-handle {
+      position: absolute;
+      top: 20px;
+      right: 6px;
+      width: 19px;
+      height: 28px;
+      border: 5px solid #EADBC0;
+      border-left: none;
+      border-radius: 0 15px 15px 0;
+      box-shadow: inset -1px 1px 2px rgba(255, 255, 255, 0.65), 2px 3px 6px rgba(0, 0, 0, 0.32);
+    }
+    .mug-body {
+      position: absolute;
+      bottom: 8px;
+      left: 15px;
+      width: 54px;
+      height: 53px;
+      border-radius: 4px 4px 22px 22px;
+      background: linear-gradient(90deg, #D9C5A3 0%, #FFFDF9 32%, #F4E9D4 72%, #C7B18C 100%);
+      box-shadow: inset 0 -7px 11px rgba(58, 42, 30, 0.15), 2px 4px 9px rgba(0, 0, 0, 0.34);
+      overflow: hidden;
+    }
+    .mug-stripe {
+      position: absolute;
+      top: 18px;
+      left: 0;
+      right: 0;
+      height: 4px;
+      border-top: 2px solid rgba(184, 67, 47, 0.72);
+      border-bottom: 1.5px solid rgba(79, 124, 116, 0.72);
+    }
+    .mug-rim {
+      position: absolute;
+      top: 6px;
+      left: 15px;
+      width: 54px;
+      height: 13px;
+      border-radius: 50%;
+      background: #FFFDF9;
+      border: 1.5px solid #E0CFAF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .mug-coffee {
+      position: relative;
+      width: 46px;
+      height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 42% 45%, #734325 0%, #2B1307 88%);
+    }
+    .mug-coffee::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 8px;
+      width: 13px;
+      height: 3px;
+      border-radius: 50%;
+      background: rgba(235, 198, 148, 0.35);
+    }
+    .coffee-tag {
+      margin-top: 6px;
+      background: #B8432F;
+      color: #FBF6EC;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #EFE4CC;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+    .coffee-link:hover .coffee-tag {
+      background: #D9A441;
+      color: #281C14;
+      transform: scale(1.05);
+    }
+
+    /* 第三層：創作者能力值卡片 */
+    .stats-card {
+      position: relative;
+      z-index: 3;
+      margin-top: 15px;
+      background: #3A2A1E;
+      color: #EFE4CC;
+      padding: 18px 20px;
+      border-radius: 4px;
+      box-shadow: 4px 6px 16px rgba(0, 0, 0, 0.42);
+    }
+    .stats-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #D9A441;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+    .stats-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #D9A441;
+    }
+    .stats-base {
+      font-size: 10px;
+      color: rgba(239, 228, 204, 0.55);
+    }
+    .stat-row {
+      margin-bottom: 11px;
+    }
+    .stat-label-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+    .stat-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: #D9A441;
+    }
+    .bar-track {
+      height: 7px;
+      background: #281C14;
+      border: 1px solid rgba(239, 228, 204, 0.22);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bar-tech { width: 65%; background: linear-gradient(90deg, #4F7C74, #68A59B); }
+    .bar-passion { width: 80%; background: linear-gradient(90deg, #B8432F, #D9A441); }
+    .bar-speed { width: 30%; background: linear-gradient(90deg, #D9A441, #EFE4CC); }
+
+    .stats-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .caffeine-btn {
+      background: transparent;
+      color: #D9A441;
+      border: 1px solid rgba(217, 164, 65, 0.6);
+      border-radius: 3px;
+      padding: 3px 10px;
+      font-family: inherit;
+      font-size: 11px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .caffeine-btn:hover {
+      background: #D9A441;
+      color: #281C14;
+      font-weight: 700;
+    }
+    .stats-footnote {
+      font-size: 10px;
+      color: rgba(239, 228, 204, 0.6);
+      font-style: italic;
+    }
+
+    /* =========================================
+       右側：手機遊戲推薦角色頁面（Character Roster）
+       ========================================= */
+    .game-showcase-panel {
+      position: relative;
+      background: linear-gradient(165deg, #2B1D13 0%, #1C120B 100%);
+      border: 1.5px solid rgba(217, 164, 65, 0.45);
+      border-radius: 12px;
+      padding: 22px 20px 24px;
+      color: #EFE4CC;
+      box-shadow:
+        0 22px 50px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 236, 195, 0.14);
+    }
+
+    /* 手遊頂部標題與篩選欄 */
+    .game-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(217, 164, 65, 0.28);
+    }
+
+    .game-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .game-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 2.5px;
+      color: #D9A441;
+      text-transform: uppercase;
+    }
+    .game-heading {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 2.5px;
+      color: #FFF8EA;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 手遊頁籤按鈕 */
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      background: rgba(18, 11, 7, 0.65);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid rgba(217, 164, 65, 0.22);
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: rgba(239, 228, 204, 0.72);
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover {
+      color: #FFF8EA;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #D9A441, #B68226);
+      color: #1E130B;
+      box-shadow: 0 2px 8px rgba(217, 164, 65, 0.35);
+    }
+    .tab-btn.s-tab.active {
+      background: linear-gradient(135deg, #C84B35, #962917);
+      color: #FFF8EA;
+      box-shadow: 0 2px 8px rgba(184, 67, 47, 0.45);
+    }
+
+    /* Google 登入提示橫幅 */
+    .login-notice {
+      margin: 14px 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: linear-gradient(90deg, rgba(79, 124, 116, 0.28), rgba(217, 164, 65, 0.14));
+      border: 1px solid rgba(104, 165, 155, 0.45);
+      border-left: 4px solid #68A59B;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 12.5px;
+      color: #F4ECE0;
+    }
+    .login-notice-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.5;
+    }
+    .google-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #FFF;
+      color: #3A2A1E;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      white-space: nowrap;
+    }
+
+    /* 角色卡片網格（一般推薦） */
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    /* S卡專區標題與網格 */
+    .s-rank-section {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px dashed rgba(217, 164, 65, 0.4);
+    }
+    .s-rank-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .s-rank-badge-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #B8432F 0%, #7A1E10 100%);
+      border: 1.5px solid #F0C665;
+      color: #FFF8EA;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 2.5px;
+      padding: 4px 14px;
+      border-radius: 6px;
+      box-shadow: 0 4px 14px rgba(184, 67, 47, 0.4);
+    }
+    .s-rank-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #D9A441;
+      letter-spacing: 1px;
+    }
+    .s-rank-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    /* 手遊角色卡單體 */
+    .char-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: #241810;
+      border: 1.5px solid rgba(217, 164, 65, 0.35);
+      border-radius: 10px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+    .char-card:hover {
+      transform: translateY(-5px);
+      border-color: #F0C665;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.6), 0 0 16px rgba(217, 164, 65, 0.22);
+    }
+
+    /* S卡專屬金色高光邊框 */
+    .char-card.s-card {
+      border: 2px solid #E6B44C;
+      background: linear-gradient(180deg, #2E1D13 0%, #1E120B 100%);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), 0 0 14px rgba(217, 164, 65, 0.16);
+    }
+    .char-card.s-card:hover {
+      border-color: #FFE08A;
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.65), 0 0 22px rgba(240, 198, 101, 0.35);
+    }
+
+    /* 2:3 直式立繪畫框（對齊圖2比例） */
+    .char-media-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      background: #140D08;
+      overflow: hidden;
+    }
+    .char-media-box img,
+    .char-media-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 15%;
+      display: block;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .char-card:hover .char-media-box img,
+    .char-card:hover .char-media-box video {
+      transform: scale(1.05);
+    }
+
+    /* 立繪底部漸層遮罩，讓文字銜接自然 */
+    .char-media-box::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 36%;
+      background: linear-gradient(to top, rgba(24, 15, 9, 0.92) 0%, rgba(24, 15, 9, 0) 100%);
+      pointer-events: none;
+    }
+
+    /* 左上角稀有度/動態角標 */
+    .card-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 2;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(24, 15, 9, 0.78);
+      color: #F0C665;
+      border: 1px solid rgba(240, 198, 101, 0.55);
+      backdrop-filter: blur(4px);
+    }
+    .card-badge.s-rank {
+      background: linear-gradient(135deg, #D6452D, #8F1D0E);
+      color: #FFF8EA;
+      border: 1px solid #FFE08A;
+      font-size: 11px;
+      padding: 2px 9px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+    .live-pill {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 2;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(79, 124, 116, 0.88);
+      color: #FFF;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    /* 角色名稱浮在立繪左下角 */
+    .char-name-overlay {
+      position: absolute;
+      bottom: 8px;
+      left: 11px;
+      right: 11px;
+      z-index: 2;
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      color: #FFFDF8;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    /* 卡片下半部簡介與按鈕 */
+    .char-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 11px 12px;
+      background: #22160E;
+    }
+    .char-desc {
+      margin: 0 0 10px;
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 12px;
+      line-height: 1.55;
+      letter-spacing: 0.4px;
+      color: #DFD2BE;
+    }
+    .chat-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 5px;
+      background: rgba(217, 164, 65, 0.14);
+      border: 1px solid rgba(217, 164, 65, 0.5);
+      color: #F0C665;
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      transition: all 0.2s ease;
+    }
+    .char-card:hover .chat-cta {
+      background: linear-gradient(135deg, #D9A441, #B68226);
+      color: #1C120B;
+      border-color: #FFE08A;
+    }
+    .char-card.s-card .chat-cta {
+      background: rgba(184, 67, 47, 0.28);
+      border-color: rgba(240, 198, 101, 0.65);
+      color: #FFE08A;
+    }
+    .char-card.s-card:hover .chat-cta {
+      background: linear-gradient(135deg, #C84B35, #962917);
+      color: #FFF8EA;
+    }
+
+    /* 底部首頁傳送門 */
+    .more-works-banner {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(217, 164, 65, 0.16), rgba(184, 67, 47, 0.18));
+      border: 1px solid rgba(217, 164, 65, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .more-works-text {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #FFF3DC;
+      letter-spacing: 1.2px;
+    }
+    .home-portal-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #D9A441, #B68226);
+      color: #1E130B;
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: 0.8px;
+      box-shadow: 0 4px 12px rgba(217, 164, 65, 0.32);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .home-portal-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(217, 164, 65, 0.5);
+    }
+
+    .hidden-section {
+      display: none !important;
+    }
+
+    /* 動畫關鍵影格 */
+    @keyframes steamRise {
+      0% { transform: translateY(6px) translateX(0) scaleX(0.8); opacity: 0; }
+      30% { opacity: 0.8; }
+      65% { transform: translateY(-16px) translateX(4px) scaleX(1.25); opacity: 0.45; }
+      100% { transform: translateY(-35px) translateX(-3px) scaleX(1.5); opacity: 0; }
+    }
+    @keyframes stampBreath {
+      0%, 100% { opacity: 0.9; }
+      50% { opacity: 0.65; }
+    }
+
+    /* 響應式斷點 */
+    @media (max-width: 980px) {
+      .portfolio-shell {
+        grid-template-columns: 1fr;
+        max-width: 660px;
+      }
+    }
+    @media (max-width: 600px) {
+      .char-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+      }
+      .s-rank-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+      }
+      .brand-name {
+        font-size: 42px;
+      }
+      .avatar-polaroid {
+        width: 80px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="portfolio-shell">
+    <!-- =========================================
+         左欄：Unca 創作者名片與咖啡桌
+         ========================================= -->
+    <aside class="desk-board">
+      <div class="push-pin" title="主廚私房菜單"></div>
+
+      <!-- 第一層：食譜簡介卡片 -->
+      <section class="recipe-card">
+        <div class="coffee-stain"></div>
+        <div class="margin-line"></div>
+
+        <div class="recipe-inner">
+          <div class="recipe-header">
+            <span class="recipe-no">RECIPE No.U-01 ／ 主廚私房</span>
+            <span class="recipe-serves">serves: 你</span>
+          </div>
+
+          <div class="title-row">
+            <div class="title-left">
+              <h1 class="brand-name" style="margin:0;">Unca</h1>
+              <div class="stamp-badge" id="stampBadge" title="點擊蓋章！">月卡友善</div>
+            </div>
+
+            <!-- 個人頭像拍立得 -->
+            <div class="avatar-polaroid" title="創作者 Unca">
+              <img
+                src="https://cdn.caveduck.io/pfp/3d53bd28-4727-4ddf-8b52-9a8eedcf5f08"
+                alt="Unca 個人頭像"
+              />
+              <span class="avatar-caption">CHEF UNCA</span>
+            </div>
+          </div>
+
+          <div class="subtitle">— 慢火燉煮・細火熬製・創作我認為很帥的男人們 —</div>
+
+          <div><span class="tag-label">簡介 Intro</span></div>
+          <p class="intro-text">
+            一位男性角色創作者，主要創作<span class="highlight-marker">男性角色（我認為很帥的角色）</span>，致力於打造充滿魅力的幻想世界。
+          </p>
+          <p class="intro-text">
+            角色卡多為月卡友善，設計時充分考量了不同模型的運行效率，<span class="dashed-underline">可以使用 DeepSeek 運行！</span>詳細資訊請參考各角色卡的專屬介紹。
+          </p>
+        </div>
+      </section>
+
+      <!-- 第二層：便條紙 + 立式冒白煙咖啡杯 -->
+      <div class="middle-desk-row">
+        <section class="memo-card">
+          <div class="washi-tape"></div>
+          <div class="memo-title">MEMO ／ 寄語與回饋</div>
+          <p class="memo-body">
+            感謝大家的支持！你們的每一個留言與反饋都是我前進的最大動力。歡迎隨時提出任何改善建議，如果有特別喜歡的屬性或元素也請不要吝嗇分享，說不定...大概...有機會在未來的創作中與它相遇喔！
+          </p>
+
+          <div class="referral-box" id="copyReferral" title="點擊複製推薦碼">
+            <span class="referral-label">REFERRAL CODE 推薦碼</span>
+            <div class="referral-code-wrap">
+              <span class="referral-code" id="refCode">vfoXEJr7jA</span>
+              <span class="copy-hint" id="copyStatus">複製</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 立式冒白煙咖啡杯：點擊前往 Caveduck 主頁 -->
+        <a
+          class="coffee-link"
+          href="https://caveduck.io/zh-hant/user/Unca"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="點擊前往 Unca 的 Caveduck 創作者主頁"
+          title="喝杯咖啡，前往 Unca 的 Caveduck 主頁 ↗"
+        >
+          <div class="steam-group" aria-hidden="true">
+            <span class="steam s1"></span>
+            <span class="steam s2"></span>
+            <span class="steam s3"></span>
+          </div>
+
+          <div class="upright-cup-scene">
+            <div class="saucer-base"></div>
+            <div class="saucer-rim"></div>
+            <div class="mug-unit">
+              <div class="mug-handle"></div>
+              <div class="mug-body">
+                <div class="mug-stripe"></div>
+              </div>
+              <div class="mug-rim">
+                <div class="mug-coffee"></div>
+              </div>
+            </div>
+          </div>
+
+          <span class="coffee-tag">Caveduck 主頁 ↗</span>
+        </a>
+      </div>
+
+      <!-- 第三層：創作者能力值卡片 -->
+      <section class="stats-card">
+        <div class="stats-header">
+          <span class="stats-title">📊 創作者能力值 NUTRITION FACTS</span>
+          <span class="stats-base">BASE 100</span>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-label-line">
+            <span id="techLabel">技術力 (學海無涯 🌊)</span>
+            <span class="stat-val" id="techVal">65 / 100</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill bar-tech" id="techBar"></div>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-label-line">
+            <span id="passionLabel">熱誠 (用愛發電 💡)</span>
+            <span class="stat-val" id="passionVal">80 / 100</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill bar-passion" id="passionBar"></div>
+          </div>
+        </div>
+
+        <div class="stat-row" style="margin-bottom: 6px;">
+          <div class="stat-label-line">
+            <span id="speedLabel">產出速度 (慢工細活 🐢)</span>
+            <span class="stat-val" id="speedVal">30 / 100</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill bar-speed" id="speedBar"></div>
+          </div>
+        </div>
+
+        <div class="stats-footer">
+          <button type="button" class="caffeine-btn" id="caffeineBtn">☕ 續杯咖啡因</button>
+          <span class="stats-footnote">* 以上數值隨心情與咖啡因攝取量浮動 *</span>
+        </div>
+      </section>
+    </aside>
+
+    <!-- =========================================
+         右欄：手機遊戲推薦角色頁面
+         ========================================= -->
+    <main class="game-showcase-panel">
+      <div class="game-topbar">
+        <div class="game-title-group">
+          <span class="game-kicker">CHARACTER ROSTER // 精選角色圖鑑</span>
+          <h2 class="game-heading">推薦角色一覽</h2>
+        </div>
+
+        <div class="filter-tabs" role="tablist" aria-label="角色分類篩選">
+          <button type="button" class="tab-btn active" data-filter="all">全部角色</button>
+          <button type="button" class="tab-btn" data-filter="featured">精選推薦</button>
+          <button type="button" class="tab-btn s-tab" data-filter="s-rank">★ S卡專區</button>
+        </div>
+      </div>
+
+      <!-- 登入提示橫幅 -->
+      <div class="login-notice">
+        <div class="login-notice-text">
+          <span>💡</span>
+          <span>提示：需要登入才可開始對話，可以直接使用 <strong>GOOGLE</strong> 登錄。</span>
+        </div>
+        <span class="google-pill">G 支援 Google 快速登入</span>
+      </div>
+
+      <!-- 精選推薦角色區（7張動態角色卡） -->
+      <section id="featuredSection">
+        <div class="char-grid">
+          <!-- 1. 傑森 (MP4 動態封面) -->
+          <a
+            class="char-card"
+            href="https://caveduck.io/zh-hant/share/characters/577acfb7-37c9-47d7-a702-2752ef4121c8?rc=vfoXEJr7jA&_share_hash="
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="char-media-box">
+              <span class="card-badge">HERO</span>
+              <span class="live-pill">LIVE</span>
+              <video
+                src="https://cdn.caveduck.io/charim/1239bb0a-34bd-4e2d-8082-a2f1a39ae053?v=a4f3fd"
+                poster="https://cdn.caveduck.io/charim/b2d6bb78-f80d-402a-9105-b173356600d8?v=cb59ad"
+                autoplay
+                loop
+                muted
+                playsinline
+              ></video>
+              <h3 class="char-name-overlay">傑森</h3>
+            </div>
+            <div class="char-info">
+              <p class="char-desc">超級英雄日光俠登場！光明的表像之下似乎隱藏了不可告人的秘密！</p>
+              <span class="chat-cta">開始對話 ▶</span>
+            </div>
+          </a>
+
+          <!-- 2. 艾丹·伊納裡 (MP4 動態封面) -->
+          <a
+            class="char-card"
+            href="https://caveduck.io/zh-hant/share/characters/6190f955-1766-4883-8ce5-ae244af69b1e?rc=vfoXEJr7jA&_share_hash="
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="char-media-box">
+              <span class="card-badge">HERO</span>
+              <span class="live-pill">LIVE</span>
+              <video
+                src="https://cdn.caveduck.io/charim/285a3182-f3d2-44c6-818e-eb0d279de4c0?v=c27a82"
+                poster="https://cdn.caveduck.io/charim/84b58116-7cdc-406d-ad82-9bd904755f83?v=6e2619"
+                autoplay
+                loop
+                muted
+                playsinline
+              ></video>
+              <h3 class="char-name-overlay">艾丹·伊納裡</h3>
+            </div>
+            <div class="char-info">
+              <p class="char-desc">只是一個懶洋洋的三級英雄？弱雞的火焰之下藏著的是什麼？</p>
+              <span class="chat-cta">開始對話 ▶</span>
+            </div>
+          </a>
+
+          <!-- 3. 阿米爾 (MP4 動態封面) -->
+          <a
+            class="char-card"
+            href="https://caveduck.io/zh-hant/characters/20248cd3-43df-4eb2-8464-6e725b51df26?rc=vfoXEJr7jA&_share_hash="
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="char-media-box">
+              <span class="card-badge">HERO</span>
+              <span class="live-pill">LIVE</span>
+              <video
+                src="https://cdn.caveduck.io/charim-standard/6e137c45-89f0-4f49-9a2c-047745079cc5?v=fa9314"
+                poster="https://cdn.caveduck.io/charim/d74380f5-12d8-4a92-9e4e-101e51f38e37?v=392d0f"
+                autoplay
+                loop
+                muted
+                playsinline
+              ></video>
+              <h3 class="char-name-overlay">阿米爾</h3>
+            </div>
+            <div class="char-info">
+              <p class="char-desc">那個會愛你、珍惜你、保護你的英雄，卻在悄然間生起不正常的佔有慾❤︎。</p>
+              <span class="chat-cta">開始對話 ▶</span>
+            </div>
+          </a>
+
+          <!-- 4. 巴納比 (MP4 動態封面) -->
+          <a
+            class="char-card"
+            href="https://caveduck.io/zh-hant/share/characters/bf468545-e97a-4dd4-b6b8-74af7efd59d8?rc=vfoXEJr7jA&_share_hash="
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="char-media-box">
+              <span class="card-badge">PIRATE</span>
+              <span class="live-pill">LIVE</span>
+              <video
+                src="https://cdn.caveduck.io/charim/90018eb9-c8ab-46e3-8961-3599b46a4d81?v=9860cc"
+                poster="https://cdn.caveduck.io/charim/13963397-66af-4d36-a535-809446fcf5fc?v=1fe7c4"
+                autoplay
+                loop
+                muted
+                playsinline
+              ></video>
+              <h3 class="char-name-overlay">巴納比</h3>
+            </div>
+            <div class="char-info">
+              <p class="char-desc">赤潮的瘋犬，你確定能控制住嗎？</p>
+              <span class="chat-cta">開始對話 ▶</span>
+            </div>
+          </a>
+
+          <!-- 5. 異類事務所 (MP4 動態封面) -->
+          <a
+            class="char-card"
+            href="https://caveduck.io/zh-hant/share/characters/f310d446-6962-4b1b-808c-a992f1249b8f?rc=vfoXEJr7jA&_share_hash="
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="char-media-box">
+              <span class="card-badge">MULTI</span>
+              <span class="live-pill">LIVE</span>
+              <video
+                src="https://cdn.caveduck.io/charim/3eb26f16-e728-49bf-b3d3-7e60c1094315?v=e88c97"
+                autoplay
+                loop
+                muted
+                playsinline
+              ></video>
+              <h3 class="char-name-overlay">異類事務所</h3>
+            </div>
+            <div class="char-info">
+              <p class="char-desc">雞飛狗跳，驚天逆轉——不夜城異類事務所，今日照常營業！</p>
+              <span class="chat-cta">開始對話 ▶</span>
+            </div>
+          </a>
+
+          <!-- 6. 勇者培育計劃-迷霧之章 (MP4 動態封面) -->
+          <a
+            class="char-card"
+            href="https://caveduck.io/zh-hant/share/characters/b20556cf-727b-4e9e-9390-c30f5b9cffa2?rc=vfoXEJr7jA&_share_hash="
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="char-media-box">
+              <span class="card-badge">MULTI</span>
+              <span class="live-pill">LIVE</span>
+              <video
+                src="https://cdn.caveduck.io/charim/a626b517-b57b-4711-a0a0-793011c4e490?v=f6b20b"
+                autoplay
+                loop
+                muted
+                playsinline
+              ></video>
+              <h3 class="char-name-overlay">勇者培育計劃-迷霧之章</h3>
+            </div>
+            <div class="char-info">
+              <p class="char-desc">勇者們長大了，面對的卻是另一場陰謀......</p>
+              <span class="chat-cta">開始對話 ▶</span>
+            </div>
+          </a>
+
+          <!-- 7. 凌淵 (MP4 動態封面) -->
+          <a
+            class="char-card"
+            href="https://caveduck.io/zh-hant/share/characters/b71c7baa-862a-47bf-89d7-12033f839e82?rc=vfoXEJr7jA&_share_hash="
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="char-media-box">
+              <span class="card-badge">仙俠風</span>
+              <span class="live-pill">LIVE</span>
+              <video
+                src="https://cdn.caveduck.io/charim-standard/d75b6bac-322d-4f38-b40c-39b0b1b28e42?v=9eee22"
+                poster="https://cdn.caveduck.io/charim-standard/c7965583-b865-4fb3-aa08-6472f2e9eb27?v=40f5d6"
+                autoplay
+                loop
+                muted
+                playsinline
+              ></video>
+              <h3 class="char-name-overlay">凌淵</h3>
+            </div>
+            <div class="char-info">
+              <p class="char-desc">凌於水上還是萬丈深淵？或許只是一個日常的劍苑生活....</p>
+              <span class="chat-cta">開始對話 ▶</span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- S卡專區（2張動態角色卡） -->
+      <section class="s-rank-section" id="sRankSection">
+        <div class="s-rank-header">
+          <div class="s-rank-badge-title">S卡專區</div>
+          <span class="s-rank-sub">SPECIAL EDITION // 特別收錄</span>
+        </div>
+
+        <div class="s-rank-grid">
+          <!-- 8. 勇者培育計劃 (MP4 動態封面) -->
+          <a
+            class="char-card s-card"
+            href="https://caveduck.io/zh-hant/share/characters/a8ee12d3-ea6d-498e-8cba-49915c19b4bd?rc=vfoXEJr7jA&_share_hash="
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="char-media-box">
+              <span class="card-badge s-rank">S卡</span>
+              <span class="live-pill">LIVE</span>
+              <video
+                src="https://cdn.caveduck.io/charim/0b655c6f-7317-4481-96dc-742e8488841d?v=65cb72"
+                autoplay
+                loop
+                muted
+                playsinline
+              ></video>
+              <h3 class="char-name-overlay">勇者培育計劃</h3>
+            </div>
+            <div class="char-info">
+              <p class="char-desc">勇者培育計劃？五人的命運齒輪開始運轉！</p>
+              <span class="chat-cta">進入 S 卡世界 ▶</span>
+            </div>
+          </a>
+
+          <!-- 9. 威爾 (MP4 動態封面) -->
+          <a
+            class="char-card s-card"
+            href="https://caveduck.io/zh-hant/share/characters/ffe4a52d-d5b0-436f-99d0-54fe903e11f1?rc=vfoXEJr7jA&_share_hash="
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="char-media-box">
+              <span class="card-badge s-rank">S卡</span>
+              <span class="live-pill">LIVE</span>
+              <video
+                src="https://cdn.caveduck.io/charim/51ad291e-a1d6-4e09-af47-a6c1856ce417?v=a4f376"
+                poster="https://cdn.caveduck.io/charim/407ed664-0710-4d15-bd00-0240545e1918?v=778a4d"
+                autoplay
+                loop
+                muted
+                playsinline
+              ></video>
+              <h3 class="char-name-overlay">威爾</h3>
+            </div>
+            <div class="char-info">
+              <p class="char-desc">火堆上的烤肉正滋滋冒油，草叢裡傳來一聲肚子叫。</p>
+              <span class="chat-cta">進入 S 卡世界 ▶</span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- 底部更多作品導流橫幅 -->
+      <footer class="more-works-banner">
+        <span class="more-works-text">✨ 更多作品請到我的鴨答鴨答首頁查看哦！</span>
+        <a
+          class="home-portal-btn"
+          href="https://caveduck.io/zh-hant/user/Unca"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          前往 Unca 的 Caveduck 首頁 ↗
+        </a>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // 1. 點擊複製推薦碼
+    const copyBox = document.getElementById('copyReferral');
+    const copyStatus = document.getElementById('copyStatus');
+    const refCode = document.getElementById('refCode').textContent.trim();
+
+    copyBox.addEventListener('click', () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(refCode).then(showCopied).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    });
+
+    function fallbackCopy() {
+      const temp = document.createElement('textarea');
+      temp.value = refCode;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showCopied();
+    }
+
+    function showCopied() {
+      copyStatus.textContent = '已複製✓';
+      copyStatus.style.color = '#B8432F';
+      setTimeout(() => {
+        copyStatus.textContent = '複製';
+        copyStatus.style.color = '#4F7C74';
+      }, 1800);
+    }
+
+    // 2. 續杯咖啡因互動切換
+    const caffeineBtn = document.getElementById('caffeineBtn');
+    let caffeinated = false;
+
+    caffeineBtn.addEventListener('click', () => {
+      caffeinated = !caffeinated;
+      if (caffeinated) {
+        document.getElementById('techLabel').textContent = '技術力 (靈感湧現 ⚡)';
+        document.getElementById('techVal').textContent = '88 / 100';
+        document.getElementById('techBar').style.width = '88%';
+
+        document.getElementById('passionLabel').textContent = '熱誠 (全速運轉 🔥)';
+        document.getElementById('passionVal').textContent = '100 / 100';
+        document.getElementById('passionBar').style.width = '100%';
+
+        document.getElementById('speedLabel').textContent = '產出速度 (修羅場模式 🚀)';
+        document.getElementById('speedVal').textContent = '95 / 100';
+        document.getElementById('speedBar').style.width = '95%';
+
+        caffeineBtn.textContent = '🌙 咖啡因退散（恢復日常）';
+      } else {
+        document.getElementById('techLabel').textContent = '技術力 (學海無涯 🌊)';
+        document.getElementById('techVal').textContent = '65 / 100';
+        document.getElementById('techBar').style.width = '65%';
+
+        document.getElementById('passionLabel').textContent = '熱誠 (用愛發電 💡)';
+        document.getElementById('passionVal').textContent = '80 / 100';
+        document.getElementById('passionBar').style.width = '80%';
+
+        document.getElementById('speedLabel').textContent = '產出速度 (慢工細活 🐢)';
+        document.getElementById('speedVal').textContent = '30 / 100';
+        document.getElementById('speedBar').style.width = '30%';
+
+        caffeineBtn.textContent = '☕ 續杯咖啡因';
+      }
+    });
+
+    // 3. 點擊印章小回饋
+    const stampBadge = document.getElementById('stampBadge');
+    let stampAngle = -4;
+    stampBadge.addEventListener('click', () => {
+      stampAngle = stampAngle === -4 ? 4 : -4;
+      stampBadge.style.transform = `rotate(${stampAngle}deg) scale(1.1)`;
+      setTimeout(() => {
+        stampBadge.style.transform = `rotate(${stampAngle}deg) scale(1)`;
+      }, 180);
+    });
+
+    // 4. 右側角色頁籤篩選切換
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const featuredSection = document.getElementById('featuredSection');
+    const sRankSection = document.getElementById('sRankSection');
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const filter = btn.dataset.filter;
+        if (filter === 'all') {
+          featuredSection.classList.remove('hidden-section');
+          sRankSection.classList.remove('hidden-section');
+          sRankSection.style.marginTop = '24px';
+          sRankSection.style.paddingTop = '18px';
+          sRankSection.style.borderTop = '1px dashed rgba(217, 164, 65, 0.4)';
+        } else if (filter === 'featured') {
+          featuredSection.classList.remove('hidden-section');
+          sRankSection.classList.add('hidden-section');
+        } else if (filter === 's-rank') {
+          featuredSection.classList.add('hidden-section');
+          sRankSection.classList.remove('hidden-section');
+          sRankSection.style.marginTop = '0';
+          sRankSection.style.paddingTop = '0';
+          sRankSection.style.borderTop = 'none';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
